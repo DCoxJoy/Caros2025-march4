@@ -260,6 +260,69 @@ function cleanProductDetailLabels(root = document) {
 
 
 /**
+ * WORKAROUND: BigCommerce's faceted-search/category-listing backend can occasionally
+ * return a duplicated product card (same data-product-id twice) where the duplicate's
+ * Add to Cart / Wishlist links carry a DIFFERENT, adjacent product's ID (cross-contaminated
+ * data from the platform's own response - not something this theme's Handlebars templates
+ * or JS construct). This cannot be fixed upstream from the theme, so we defensively:
+ *   1) drop any repeated card for a product-id already rendered in this grid, and
+ *   2) correct any child link/attribute inside a card that disagrees with the card's
+ *      own data-product-id.
+ */
+function fixMismatchedProductCards() {
+    const seenProductIds = new Set();
+
+    document.querySelectorAll('article.card[data-product-id]').forEach(card => {
+        const correctId = card.getAttribute('data-product-id');
+        if (!correctId) return;
+
+        if (seenProductIds.has(correctId)) {
+            const li = card.closest('li.product') || card;
+            console.warn(`Removing duplicate product card for product-id ${correctId}`);
+            li.remove();
+            return;
+        }
+        seenProductIds.add(correctId);
+
+        // Any nested element whose own data-product-id disagrees with this card's id
+        // is cross-contaminated (e.g. the Add to Cart button) - realign it.
+        card.querySelectorAll('[data-product-id]').forEach(el => {
+            if (el === card) return;
+            const elId = el.getAttribute('data-product-id');
+            if (elId && elId !== correctId) {
+                el.setAttribute('data-product-id', correctId);
+                if (el.hasAttribute('href')) {
+                    el.setAttribute(
+                        'href',
+                        el.getAttribute('href').replace(new RegExp(`product_id=${elId}\\b`), `product_id=${correctId}`)
+                    );
+                }
+            }
+        });
+
+        // Wishlist dropdown wiring (id/data-dropdown="wishlist-dropdown_<id>") and every
+        // product_id= query param inside it should also match this card's own id.
+        card.querySelectorAll('[data-dropdown^="wishlist-dropdown_"], [id^="wishlist-dropdown_"]').forEach(el => {
+            ['data-dropdown', 'id'].forEach(attr => {
+                const val = el.getAttribute(attr);
+                if (val && val !== `wishlist-dropdown_${correctId}`) {
+                    el.setAttribute(attr, `wishlist-dropdown_${correctId}`);
+                }
+            });
+        });
+
+        card.querySelectorAll('a[href*="product_id="]').forEach(a => {
+            const href = a.getAttribute('href');
+            const fixedHref = href.replace(/product_id=\d+/, `product_id=${correctId}`);
+            if (fixedHref !== href) {
+                a.setAttribute('href', fixedHref);
+            }
+        });
+    });
+}
+
+
+/**
  * Unified Quick View restriction logic
  */
 function applyQuickViewRestrictions(quickViewRoot) {
@@ -645,6 +708,7 @@ document.addEventListener("DOMContentLoaded", function() {
      *******************************************/
     console.log("Listing page detected; running extreme product logic.");
 
+    fixMismatchedProductCards();
     updateExtremeButtons();
     hidePriceIfHigh();
     forceLearnMoreForRestrictedSkus();
@@ -662,6 +726,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (mutation.addedNodes.length > 0) newNodes = true;
             });
             if (newNodes) {
+                fixMismatchedProductCards();
                 updateExtremeButtons();
                 hidePriceIfHigh();
                 forceLearnMoreForRestrictedSkus();
@@ -675,6 +740,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const productGrid = document.querySelector('.productGrid');
     if (productGrid) {
         const observer2 = new MutationObserver(mutations => {
+           fixMismatchedProductCards();
            updateExtremeButtons();
            hidePriceIfHigh();
            forceLearnMoreForRestrictedSkus();

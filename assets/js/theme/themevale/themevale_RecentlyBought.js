@@ -31,7 +31,8 @@ export default function(context) {
         var changeSlides = 1000*(Number(context.themeSettings.recently_bought_changeSlides));
 
         var currentItem = 0;
-        
+        var attemptedIDs = {};
+
         $(".themevale_popup_left").prepend('<div class="hide" id="recently_bought_list"></div>');
 
         setInterval(function(){
@@ -59,11 +60,20 @@ export default function(context) {
                 $('#RB_'+ productId).show();
                 $('.themevale_recently-bought').css('animation-name','fadeIn');
             }
-            else {
+            else if (!attemptedIDs[productId]) {
+                attemptedIDs[productId] = true;
+
                 utils.api.product.getById(productId, { template: 'products/quick-view' }, (err, response) => {
-                    var name = $('.productView-title', $(response)).text();
-                    var img = $('.productView-image', $(response)).find('img').attr('data-src');
-                    var url = $('.productView-title', $(response)).data('url');
+                    var $response = $(response);
+                    var name = $('.productView-title', $response).text();
+                    var img = $('.productView-image', $response).find('img').attr('data-src');
+                    var url = $('.productView-title', $response).data('url');
+
+                    // Skip silently if the product couldn't be resolved (deleted/hidden/invalid ID)
+                    // so we don't inject a broken popup and don't retry this ID again this session.
+                    if (err || !name || !url) {
+                        return;
+                    }
 
                     var html = '<div id="RB_'+productId+'" class="themevale_recently-bought">\
                         <a href="#" class="close" data-close-recently-bought><span aria-hidden="true">&#215;</span></a>\

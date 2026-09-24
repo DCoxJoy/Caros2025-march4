@@ -104,14 +104,19 @@ export default function (t, ev) {
    }
 
    function handlePromotionClick(e) {
-      if (e.target.matches('[data-close-notification-btn]') || e.target.closest('[data-close-notification-btn]') != null) return 
+      if (e.target.matches('[data-close-notification-btn]') || e.target.closest('[data-close-notification-btn]') != null) return
 
-      const link = e.target.closest('#sticky-notification').querySelector('[data-main-link]');
+      const stickyEl = e.target.closest('#sticky-notification');
+      const link = stickyEl && stickyEl.querySelector('[data-main-link]');
       if (link) link.click();
    }
 
    startTextSlideOnMobile();
    window.addEventListener('scroll', scrollHandle);
    window.addEventListener('resize', startTextSlideOnMobile);
-   document.getElementById('sticky-notification').addEventListener('click', handlePromotionClick)
+
+   const stickyNotificationEl = document.getElementById('sticky-notification');
+   if (stickyNotificationEl) {
+      stickyNotificationEl.addEventListener('click', handlePromotionClick);
+   }
 }
