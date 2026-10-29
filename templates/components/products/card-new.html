@@ -1,3 +1,6 @@
+{{!-- Coming Soon: driven only by the product's custom field product_status = 'Coming Soon' --}}
+{{assignVar "cardStatus" ""}}
+{{#each custom_fields}}{{#if name '===' 'product_status'}}{{assignVar "cardStatus" value}}{{/if}}{{/each}}
 <article class="card {{#if alternate}}card--alternate{{/if}}" data-product-id="{{id}}" data-event-type="{{event}}" data-entity-id="{{id}}" data-position="{{position}}" data-name="{{name}}" data-product-category="{{#each category}}{{#if @last}}{{this}}{{else}}{{this}}, {{/if}}{{/each}}" data-product-brand="{{brand.name}}" data-product-price="{{#if price.with_tax}}{{price.with_tax.value}}{{else}}{{price.without_tax.value}}{{/if}}">
     <figure class="card-figure">
         <div class="themevale_badges">
@@ -92,22 +95,26 @@
             {{/if}}
         </div>
         <div class="card-figcaption">
-            {{#or customer (if theme_settings.restrict_to_login '!==' true)}}
-                {{#if show_cart_action}}
-                    {{#if has_options}}
-                        <a href="{{url}}" data-event-type="product-click" class="button card-figcaption-button" data-product-id="{{id}}">{{lang 'products.choose_options'}}</a>
+            {{#if (getVar "cardStatus") '===' 'Coming Soon'}}
+                <a href="{{url}}" data-event-type="product-click" class="button card-figcaption-button card-coming-soon">Coming Soon</a>
+            {{else}}
+                {{#or customer (if theme_settings.restrict_to_login '!==' true)}}
+                    {{#if show_cart_action}}
+                        {{#if has_options}}
+                            <a href="{{url}}" data-event-type="product-click" class="button card-figcaption-button" data-product-id="{{id}}">{{lang 'products.choose_options'}}</a>
+                        {{/if}}
+                        {{#if pre_order}}
+                            <a href="{{pre_order_add_to_cart_url}}" data-event-type="product-click" class="button card-figcaption-button">{{lang 'products.pre_order'}}</a>
+                        {{/if}}
+                        {{#if add_to_cart_url }}
+                            <a href="{{add_to_cart_url}}" data-event-type="product-click" class="button card-figcaption-button themevale_btnATC" data-product-id="{{id}}">{{lang 'products.add_to_cart'}}</a>
+                        {{/if}}
+                        {{#if out_of_stock_message }}
+                            <a href="{{url}}" data-event-type="product-click" class="button card-figcaption-button card_out_of_stock" data-product-id="{{id}}">{{out_of_stock_message}}</a>
+                        {{/if}}
                     {{/if}}
-                    {{#if pre_order}}
-                        <a href="{{pre_order_add_to_cart_url}}" data-event-type="product-click" class="button card-figcaption-button">{{lang 'products.pre_order'}}</a>
-                    {{/if}}
-                    {{#if add_to_cart_url }}
-                        <a href="{{add_to_cart_url}}" data-event-type="product-click" class="button card-figcaption-button themevale_btnATC" data-product-id="{{id}}">{{lang 'products.add_to_cart'}}</a>
-                    {{/if}}
-                    {{#if out_of_stock_message }}
-                        <a href="{{url}}" data-event-type="product-click" class="button card-figcaption-button card_out_of_stock" data-product-id="{{id}}">{{out_of_stock_message}}</a>
-                    {{/if}}
-                {{/if}}
-            {{/or}}
+                {{/or}}
+            {{/if}}
         </div>
     </div>
 </article>

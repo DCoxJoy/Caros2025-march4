@@ -243,20 +243,29 @@
                             <span data-product-stock>{{product.stock_level}}</span>
                         </label>
                     </div>
-                    {{#if product.options}}
-                        {{> components/products/add-to-cart-2}}
+                    {{!-- Coming Soon: driven only by the product's custom field product_status = 'Coming Soon' --}}
+                    {{assignVar "qvStatus" ""}}
+                    {{#each product.custom_fields}}{{#if name '===' 'product_status'}}{{assignVar "qvStatus" value}}{{/if}}{{/each}}
+                    {{#if (getVar "qvStatus") '===' 'Coming Soon'}}
+                        <div class="form-action">
+                            <a href="{{product.url}}" class="button button--primary quickview-coming-soon">Coming Soon</a>
+                        </div>
                     {{else}}
-                        {{#if product.can_purchase}}
+                        {{#if product.options}}
                             {{> components/products/add-to-cart-2}}
-                        {{/if}}
-                        {{#if product.out_of_stock}}
-                            <div class="form-action {{#unless product.options}}form-action-2{{/unless}}">
-                                {{#if product.out_of_stock_message}}
-                                    <div class="button" disabled>{{{product.out_of_stock_message}}}</div>
-                                {{else}}
-                                    <div class="button" disabled>{{lang 'products.sold_out'}}</div>
-                                {{/if}}
-                            </div>
+                        {{else}}
+                            {{#if product.can_purchase}}
+                                {{> components/products/add-to-cart-2}}
+                            {{/if}}
+                            {{#if product.out_of_stock}}
+                                <div class="form-action {{#unless product.options}}form-action-2{{/unless}}">
+                                    {{#if product.out_of_stock_message}}
+                                        <div class="button" disabled>{{{product.out_of_stock_message}}}</div>
+                                    {{else}}
+                                        <div class="button" disabled>{{lang 'products.sold_out'}}</div>
+                                    {{/if}}
+                                </div>
+                            {{/if}}
                         {{/if}}
                     {{/if}}
                 </form>

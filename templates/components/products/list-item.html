@@ -22,7 +22,7 @@
                     <a href="{{url}}" data-event-type="product-click">{{name}}</a>
                 </h4>
                 {{#if summary}}
-                    <p>{{{summary}}}</p>
+                    <p>{{{strReplace summary "<!--" ""}}}</p>
                 {{/if}}
             </div>
             <div class="listItem-actions">

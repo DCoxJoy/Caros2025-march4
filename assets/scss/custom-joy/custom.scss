@@ -1090,6 +1090,10 @@ div#sticky_addtocart {
         padding-bottom: 20px;
     }
 }
+// Keep the below-content region under the floated sidebar/product grid so it can't overlay them and swallow clicks
+.joy-category-below-content{
+    clear: both;
+}
 .page-type-search nav.navBar.navBar--sub{
     display: none;
 }
